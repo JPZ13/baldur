@@ -1,0 +1,11 @@
+# CAD exports are rebuilt from source
+cad/build/
+*.stl
+*.3mf
+__pycache__/
+.venv/
+
+# LibrePCB caches and backups
+hardware/**/output/
+*.lp~
+*.lppz~
