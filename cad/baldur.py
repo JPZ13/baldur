@@ -3,6 +3,8 @@
 Units are mm. Parts are built in the closed position: the base sits on z=0,
 the phone lies screen down on the base, and the lid lies on the phone's back.
 The phone's long edge runs along X. The hinge is on the +Y edge.
+The phone's top (camera end) points to -X, so its USB-C port is at +X and the
+top-left camera lands at the front, away from the hinge.
 
 Usage: uv run cad/baldur.py [m55|s25u]
 """
@@ -37,10 +39,11 @@ class Phone:
     camera_y: float
 
 
-# Case size and bump measured by J.P. Camera position is an estimate; measure before printing.
-M55 = Phone("m55", 167, 78, 10, 1, camera_l=45, camera_w=26, camera_x=-53, camera_y=18)
+# Case size and bump measured by J.P. The camera cutout is estimated from the
+# top-left lens layout, about 7 mm in from the case edges; measure before printing.
+M55 = Phone("m55", 167, 78, 10, 1, camera_l=46, camera_w=24, camera_x=-53.5, camera_y=-21)
 # Phone size plus 3.5 mm per axis until the real case arrives. Bump is a guess.
-S25U = Phone("s25u", 166.3, 81.1, 11, 2, camera_l=45, camera_w=28, camera_x=-52, camera_y=19)
+S25U = Phone("s25u", 166.3, 81.1, 11, 2, camera_l=46, camera_w=26, camera_x=-53.2, camera_y=-21.5)
 PHONES = {p.name: p for p in (M55, S25U)}
 
 
