@@ -29,17 +29,18 @@ class Phone:
     name: str
     case_l: float  # along X
     case_w: float  # along Y
-    case_d: float  # includes the camera bump
+    case_d: float  # case body, without the camera bump
+    bump_d: float  # camera bump past the case back; sits inside the lid cutout
     camera_l: float
     camera_w: float
     camera_x: float  # cutout center, from the case center
     camera_y: float
 
 
-# Case size measured by J.P. Camera numbers are estimates; measure before printing.
-M55 = Phone("m55", 167, 78, 12, camera_l=45, camera_w=26, camera_x=-53, camera_y=18)
-# Phone size plus 3.5 mm per axis until the real case arrives.
-S25U = Phone("s25u", 166.3, 81.1, 12, camera_l=45, camera_w=28, camera_x=-52, camera_y=19)
+# Case size and bump measured by J.P. Camera position is an estimate; measure before printing.
+M55 = Phone("m55", 167, 78, 10, 1, camera_l=45, camera_w=26, camera_x=-53, camera_y=18)
+# Phone size plus 3.5 mm per axis until the real case arrives. Bump is a guess.
+S25U = Phone("s25u", 166.3, 81.1, 11, 2, camera_l=45, camera_w=28, camera_x=-52, camera_y=19)
 PHONES = {p.name: p for p in (M55, S25U)}
 
 
@@ -47,9 +48,9 @@ PHONES = {p.name: p for p in (M55, S25U)}
 class Layout:
     margin: float = 1.5  # base and lid overhang past the case on each side
     chin: float = 9.0  # extra base depth at the front for Select, Home, Start
-    base_t: float = 14.0
-    lid_t: float = 3.5
-    closed_gap: float = 0.5  # air between the phone screen and the base top
+    base_t: float = 9.5  # needs the bare panel from the Phase 4 display PCB
+    lid_t: float = 2.0
+    closed_gap: float = 0.0  # the case lip keeps the screen off the base
     panel_module: float = 77.0
     panel_depth: float = 4.0
     pad_d: float = 24.0  # 3DS circle pad well
@@ -80,7 +81,7 @@ def build(phone: Phone, lay: Layout) -> dict[str, Part]:
     base_w = lid_w + lay.chin
     back = lid_w / 2
 
-    lid_z0 = lay.base_t + lay.closed_gap + phone.case_d
+    lid_z0 = lay.base_t + lay.closed_gap + phone.case_d + max(0.0, phone.bump_d - lay.lid_t)
     lid_z1 = lid_z0 + lay.lid_t
 
     base = Location((0, -lay.chin / 2, 0)) * Box(
@@ -116,11 +117,11 @@ def build(phone: Phone, lay: Layout) -> dict[str, Part]:
     for i in (-1, 0, 1):  # Select, Home, Start
         base -= _well(lay.menu_d, lay.button_depth, i * lay.menu_pitch, menu_y, lay.base_t)
 
-    ring = _well(lay.ring_od, lay.ring_depth, lay.ring_x, 0, lid_z1) - _well(
-        lay.ring_id, lay.ring_depth, lay.ring_x, 0, lid_z1
+    # One ring on the phone side; outer accessories hold through the web above it.
+    ring_top = lid_z0 + lay.ring_depth
+    lid -= _well(lay.ring_od, lay.ring_depth, lay.ring_x, 0, ring_top) - _well(
+        lay.ring_id, lay.ring_depth, lay.ring_x, 0, ring_top
     )
-    lid -= ring
-    lid -= Location((0, 0, -(lid_z1 - lid_z0 - lay.ring_depth))) * ring
     lid -= _top_pocket(phone.camera_l, phone.camera_w, lay.lid_t, phone.camera_x, phone.camera_y, lid_z1)
 
     # The barrel spans the closed stack, so the lid swings over the top and lies

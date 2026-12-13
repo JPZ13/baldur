@@ -19,10 +19,11 @@ On NixOS, put `libglvnd` and `libx11` on `LD_LIBRARY_PATH`, or enable `programs.
 ## What the fit print checks
 
 - Hinge swing and friction, with an M3 bolt as the pin.
-- Magnet ring hold, with a ring set into each face of the lid.
-- Camera cutout position. The M55 camera numbers are estimates; measure the phone and update `M55` first.
+- Magnet ring hold, with one ring on the phone side of the lid. Check that an outer accessory still holds through the 1 mm web.
+- Camera cutout position. The bump sits inside the cutout. The M55 camera position is an estimate; measure the phone and update `M55` first.
 - Thumb reach to the stick wells, D-pad, face buttons, and the Select, Home, Start row.
-- Closed thickness, which is 30 mm with the current values.
+- Closed thickness: 21.5 mm for the M55 and 22.5 mm for the S25 Ultra estimate, close to a DS Lite.
+  The 9.5 mm base only holds electronics with the bare panel from the Phase 4 display PCB.
 
 The base underside is open to save material.
 Button and D-pad pockets are 2 mm markers, not working buttons.

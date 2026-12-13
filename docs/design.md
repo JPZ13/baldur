@@ -20,6 +20,7 @@
 | Hinge | Off-the-shelf friction (torque) hinge with printed mounts | Holds any angle. Size it to hold a 218 g phone at full open. |
 | Grips | Flat slab in v1 | Pocketability first, then comfort. Fold-out grips like the mcon are a later option. |
 | Lid closed | Hall sensor in the base, magnet in the lid | Sleep the bottom screen and send a pause key. |
+| Closed thickness | 21.5 mm target, 25 mm limit | 9.5 mm base, 10 mm case body, 2 mm lid. The camera bump sits in the lid cutout. Needs the Phase 4 display PCB. |
 | Buttons | Membrane domes for the D-pad and face buttons | Thinnest option. |
 | Extra buttons | Start, Select, Home | Home sits under the bottom screen, like the Thor menu button. |
 | LEDs | One power LED, as on the mcon | The mcon's Bluetooth LED is not needed over USB. |
@@ -38,8 +39,8 @@
 | Galaxy S25 | 146.9 x 70.5 x 7.2 | 162 g |
 | Galaxy S25 Ultra | 162.8 x 77.6 x 8.2 | 218 g |
 
-The M55 in J.P.'s MagSafe case measures 167 x 78 x 12 mm, with the USB-C port centered on the short edge.
-The 12 mm depth likely includes the camera bump.
+The M55 in J.P.'s MagSafe case measures 167 x 78 mm, with the USB-C port centered on the short edge.
+The case body is 10 mm thick, and the camera bump adds 1 mm or less.
 Measure the S25 Ultra case when it arrives.
 
 With the phone in landscape, the base is about 166 x 81 mm if it matches the phone footprint.
