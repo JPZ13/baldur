@@ -1,0 +1,9 @@
+[project]
+name = "baldur-cad"
+version = "0.1.0"
+description = "Printed parts for Baldur"
+requires-python = ">=3.10"
+dependencies = ["build123d>=0.9"]
+
+[tool.uv]
+package = false
