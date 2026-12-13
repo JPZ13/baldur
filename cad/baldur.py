@@ -70,12 +70,25 @@ class Layout:
     ring_id: float = 44.0
     ring_depth: float = 1.0
     ring_x: float = 0.0
-    hinge_span: float = 110.0  # leaves the back corners free for shoulder buttons
-    knuckles: int = 5
+    hinge_span: float = 120.0  # leaves the back corners free for shoulder buttons
+    ear_w: float = 18.0  # base hinge ears at each end of the span, like the 3DS
     knuckle_gap: float = 0.4
     pin_d: float = 3.2  # M3 bolt; tighten it for friction until the real hinges arrive
     wall: float = 2.5
     top_skin: float = 6.0  # deeper than the panel pocket and the stick wells
+
+
+def lid_heights(phone: Phone, lay: Layout) -> tuple[float, float]:
+    """Bottom and top Z of the lid when closed."""
+    z0 = lay.base_t + lay.closed_gap + phone.case_d + max(0.0, phone.bump_d - lay.lid_t)
+    return z0, z0 + lay.lid_t
+
+
+def hinge_axis(phone: Phone, lay: Layout) -> tuple[float, float]:
+    """Y and Z of the hinge axis, which runs along X."""
+    _, lid_z1 = lid_heights(phone, lay)
+    r = (lid_z1 - lay.base_t) / 2
+    return phone.case_w / 2 + lay.margin + r, lay.base_t + r
 
 
 def build(phone: Phone, lay: Layout) -> dict[str, Part]:
@@ -84,11 +97,13 @@ def build(phone: Phone, lay: Layout) -> dict[str, Part]:
     base_w = lid_w + lay.chin
     back = lid_w / 2
 
-    lid_z0 = lay.base_t + lay.closed_gap + phone.case_d + max(0.0, phone.bump_d - lay.lid_t)
-    lid_z1 = lid_z0 + lay.lid_t
+    lid_z0, lid_z1 = lid_heights(phone, lay)
+    axis_y, axis_z = hinge_axis(phone, lay)
+    r = axis_z - lay.base_t
 
-    base = Location((0, -lay.chin / 2, 0)) * Box(
-        length, base_w, lay.base_t, align=(Align.CENTER, Align.CENTER, Align.MIN)
+    # The base runs back under the hinge so the back edge is one clean line.
+    base = Location((0, -back - lay.chin, 0)) * Box(
+        length, base_w + 2 * r, lay.base_t, align=(Align.CENTER, Align.MIN, Align.MIN)
     )
     lid = Location((0, 0, lid_z0)) * Box(
         length, lid_w, lay.lid_t, align=(Align.CENTER, Align.CENTER, Align.MIN)
@@ -127,33 +142,41 @@ def build(phone: Phone, lay: Layout) -> dict[str, Part]:
     )
     lid -= _top_pocket(phone.camera_l, phone.camera_w, lay.lid_t, phone.camera_x, phone.camera_y, lid_z1)
 
-    # The barrel spans the closed stack, so the lid swings over the top and lies
-    # flat behind the base at 180 degrees.
-    r = (lid_z1 - lay.base_t) / 2
-    axis_y = back + r
-    axis_z = lay.base_t + r
-    seg = (lay.hinge_span - (lay.knuckles - 1) * lay.knuckle_gap) / lay.knuckles
-    for i in range(lay.knuckles):
-        x0 = -lay.hinge_span / 2 + i * (seg + lay.knuckle_gap)
-        barrel = Location((x0, axis_y, axis_z)) * Rot(0, 90, 0) * Cylinder(
-            r, seg, align=(Align.CENTER, Align.CENTER, Align.MIN)
+    # The barrel spans the closed stack, so the lid swings over the top. Two ears
+    # on the base hold the pin; one wide barrel on the lid turns between them.
+    # Past about 175 degrees the lid's back edge meets the ears, which acts as a stop.
+    span0 = -lay.hinge_span / 2
+    for x0 in (span0, -span0 - lay.ear_w):
+        # Fuse the ear on its own first; its barrel only touches the base along a line.
+        ear = _barrel(x0, lay.ear_w, axis_y, axis_z, r) + Location(
+            (x0, back + lay.knuckle_gap, lay.base_t - 1)
+        ) * Box(
+            lay.ear_w,
+            axis_y + r - back - lay.knuckle_gap,
+            axis_z - lay.base_t + 1,
+            align=(Align.MIN, Align.MIN, Align.MIN),
         )
-        if i % 2 == 0:
-            web = Location((x0, back - 1, 0)) * Box(
-                seg, r + 1, axis_z, align=(Align.MIN, Align.MIN, Align.MIN)
-            )
-            base += barrel + web
-        else:
-            web = Location((x0, back - 1, axis_z)) * Box(
-                seg, r + 1, lid_z1 - axis_z, align=(Align.MIN, Align.MIN, Align.MIN)
-            )
-            lid += barrel + web
+        base += ear
+
+    mid0 = span0 + lay.ear_w + lay.knuckle_gap
+    mid_w = lay.hinge_span - 2 * (lay.ear_w + lay.knuckle_gap)
+    base -= _barrel(mid0 - lay.knuckle_gap, mid_w + 2 * lay.knuckle_gap, axis_y, axis_z, r + lay.knuckle_gap)
+    lid += _barrel(mid0, mid_w, axis_y, axis_z, r)
+    lid += Location((mid0, back - 1, axis_z)) * Box(
+        mid_w, axis_y - back + 1, lid_z1 - axis_z, align=(Align.MIN, Align.MIN, Align.MIN)
+    )
 
     pin = Location((0, axis_y, axis_z)) * Rot(0, 90, 0) * Cylinder(lay.pin_d / 2, lay.hinge_span + 2)
     base -= pin
     lid -= pin
 
     return {"base": base, "lid": lid}
+
+
+def _barrel(x0: float, width: float, axis_y: float, axis_z: float, r: float) -> Part:
+    return Location((x0, axis_y, axis_z)) * Rot(0, 90, 0) * Cylinder(
+        r, width, align=(Align.CENTER, Align.CENTER, Align.MIN)
+    )
 
 
 def _top_pocket(sx: float, sy: float, depth: float, x: float, y: float, top: float) -> Part:

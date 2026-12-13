@@ -6,6 +6,7 @@ Phone and case sizes are parameters, so one model builds for the M55 and the S25
 ## Build
 
 ```bash
+nix develop
 uv sync
 uv run cad/baldur.py m55    # or s25u
 ```
@@ -14,7 +15,18 @@ Output goes to `cad/build/<phone>/` as STEP and STL for each part.
 The script prints each part's size and the closed thickness.
 
 OCP, the CAD kernel under build123d, needs `libGL.so.1` and `libX11.so.6`.
-On NixOS, put `libglvnd` and `libx11` on `LD_LIBRARY_PATH`, or enable `programs.nix-ld` with those libraries.
+The Nix dev shell puts them on `LD_LIBRARY_PATH`.
+
+## Render
+
+```bash
+nix develop .#render -c uv run cad/render.py m55
+```
+
+`render.py` builds the scene with build123d and runs Blender Cycles headless with `blender_scene.py`.
+It writes `hero.png`, `front.png`, `side.png`, and `closed.png` to `cad/build/<phone>/`.
+Add `--views hero` to render one view, or `--samples 32` for a quick draft.
+The phone, screens, and controls are stand-ins. The screen images are generated pixel art.
 
 ## What the fit print checks
 
